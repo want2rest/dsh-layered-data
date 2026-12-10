@@ -1,0 +1,55 @@
+{
+  "name": "dsh-layered-data",
+  "version": "0.7.0",
+  "type": "module",
+  "description": "Layered data format for DSH: SQLite-backed project index with AST chunking, query, edit, and uninstallable DSH plugin bundle.",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale",
+    "docs",
+    "icon.svg",
+    "schema",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@vscode/tree-sitter-wasm": "^0.3.1",
+    "jsonc-parser": "^3.3.1",
+    "markdown-it": "^15.0.3",
+    "web-tree-sitter": "^0.27.2",
+    "yaml": "^2.9.1"
+  },
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "sqlite",
+    "tree-sitter",
+    "ast",
+    "project-index",
+    "agents"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/want2rest/dsh-layered-data.git"
+  },
+  "homepage": "https://github.com/want2rest/dsh-layered-data#readme",
+  "bugs": {
+    "url": "https://github.com/want2rest/dsh-layered-data/issues"
+  }
+}

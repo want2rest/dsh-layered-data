@@ -1,0 +1,5 @@
+# Layer for this bundle: insert or override the packages that ship it.
+- insert:
+    - id: layered-data
+      name: 'dsh-layered-data'
+      config: {}

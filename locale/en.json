@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Layered project graph",
+    "description": "SQLite-backed project tree with typed slots and spans, invariant checks, and generated AGENTS.md/README.md.",
+    "detail": "docs/DETAIL.md"
+  }
+}

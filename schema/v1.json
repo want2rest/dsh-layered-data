@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "frozen": true,
+  "note": "v1 是公开发行前的冻结版本：只允许新增 attrs 字段，不允许加列/改约束；升级必须走 migrations/。",
+  "tables": [
+    {
+      "name": "meta",
+      "columns": [
+        { "name": "key", "type": "TEXT", "constraints": ["PRIMARY KEY"] },
+        { "name": "value", "type": "TEXT", "constraints": ["NOT NULL"] }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "kind",
+      "columns": [
+        { "name": "id", "type": "INTEGER", "constraints": ["PRIMARY KEY"] },
+        { "name": "name", "type": "TEXT", "constraints": ["NOT NULL", "UNIQUE"] },
+        { "name": "builtin", "type": "INTEGER", "constraints": ["NOT NULL", "DEFAULT 0"] },
+        { "name": "description", "type": "TEXT" }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "slot",
+      "columns": [
+        { "name": "id", "type": "INTEGER", "constraints": ["PRIMARY KEY"] },
+        { "name": "kind_id", "type": "INTEGER", "constraints": ["NOT NULL", "REFERENCES kind(id)"] },
+        { "name": "name", "type": "TEXT", "constraints": ["NOT NULL"] },
+        { "name": "class", "type": "TEXT", "constraints": ["NOT NULL", "CHECK (class IN ('composition', 'association'))"] },
+        { "name": "to_kinds", "type": "TEXT", "constraints": ["NOT NULL"] },
+        { "name": "max_children", "type": "INTEGER", "constraints": ["NOT NULL", "DEFAULT -1"] },
+        { "name": "ord", "type": "INTEGER", "constraints": ["NOT NULL", "DEFAULT 0"] },
+        { "name": "builtin", "type": "INTEGER", "constraints": ["NOT NULL", "DEFAULT 0"] }
+      ],
+      "constraints": ["UNIQUE (kind_id, name)"]
+    },
+    {
+      "name": "node",
+      "columns": [
+        { "name": "id", "type": "INTEGER", "constraints": ["PRIMARY KEY"] },
+        { "name": "kind_id", "type": "INTEGER", "constraints": ["NOT NULL", "REFERENCES kind(id)"] },
+        { "name": "key", "type": "TEXT", "constraints": ["NOT NULL", "UNIQUE"] },
+        { "name": "name", "type": "TEXT" },
+        { "name": "attrs", "type": "TEXT", "constraints": ["NOT NULL", "DEFAULT '{}'"] },
+        { "name": "content_hash", "type": "TEXT" },
+        { "name": "ord", "type": "REAL", "constraints": ["NOT NULL", "DEFAULT 0"] },
+        { "name": "in_deg", "type": "INTEGER", "constraints": ["NOT NULL", "DEFAULT 0"] },
+        { "name": "out_deg", "type": "INTEGER", "constraints": ["NOT NULL", "DEFAULT 0"] },
+        { "name": "created_at", "type": "TEXT", "constraints": ["NOT NULL"] },
+        { "name": "updated_at", "type": "TEXT", "constraints": ["NOT NULL"] }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "edge",
+      "columns": [
+        { "name": "from_id", "type": "INTEGER", "constraints": ["NOT NULL", "REFERENCES node(id) ON DELETE CASCADE"] },
+        { "name": "slot_id", "type": "INTEGER", "constraints": ["NOT NULL", "REFERENCES slot(id)"] },
+        { "name": "to_id", "type": "INTEGER", "constraints": ["NOT NULL", "REFERENCES node(id) ON DELETE CASCADE"] },
+        { "name": "ord", "type": "REAL", "constraints": ["NOT NULL", "DEFAULT 0"] },
+        { "name": "attrs", "type": "TEXT", "constraints": ["NOT NULL", "DEFAULT '{}'"] }
+      ],
+      "constraints": ["PRIMARY KEY (from_id, slot_id, to_id)"],
+      "without_rowid": true
+    }
+  ],
+  "indexes": [
+    { "name": "edge_ord", "table": "edge", "columns": ["slot_id", "from_id", "ord"] },
+    { "name": "edge_in", "table": "edge", "columns": ["slot_id", "to_id"] },
+    { "name": "edge_from", "table": "edge", "columns": ["from_id"] },
+    { "name": "edge_to", "table": "edge", "columns": ["to_id"] },
+    { "name": "node_kind", "table": "node", "columns": ["kind_id"] }
+  ],
+  "kinds": [
+    { "name": "folder", "builtin": true, "description": "Directory node; root is folder:/" },
+    { "name": "file", "builtin": true, "description": "File node; content stays on disk, hash only" },
+    { "name": "chunk", "builtin": true, "description": "Addressable span inside a file (line range)" }
+  ],
+  "slots": [
+    { "kind": "folder", "name": "children", "class": "composition", "to": ["folder", "file"], "max_children": -1 },
+    { "kind": "file", "name": "chunks", "class": "composition", "to": ["chunk"], "max_children": -1 },
+    { "kind": "chunk", "name": "children", "class": "composition", "to": ["chunk"], "max_children": -1 },
+    { "kind": "file", "name": "deps", "class": "association", "to": ["file"], "max_children": -1 }
+  ],
+  "meta_defaults": { "disabled": "0" }
+}

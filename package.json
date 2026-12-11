@@ -1,8 +1,8 @@
 {
   "name": "dsh-layered-data",
-  "version": "0.8.1",
+  "version": "0.0.1",
   "type": "module",
-  "description": "Layered data format for DSH: SQLite-backed project index with AST chunking, query, edit, and uninstallable DSH plugin bundle.",
+  "description": "结构化项目索引：目录、代码与 Markdown 章节作为可查询节点，支持带哈希守卫的行区间写回。",
   "exports": {
     ".": "./index.js",
     "./locale/*.json": "./locale/*.json",

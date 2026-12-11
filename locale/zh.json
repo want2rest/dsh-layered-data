@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "分层项目图谱",
-    "description": "以 SQLite 为数据源的项目模块树：类型化插槽与行号区间、不变量校验、自动生成 AGENTS.md 与 README.md。",
+    "description": "SQLite 管理的结构化项目索引：类型化节点与有向边、AST 行索引、局部安全写回、不变量校验。",
     "detail": "docs/DETAIL.md"
   }
 }

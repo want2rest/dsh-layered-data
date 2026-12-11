@@ -1,6 +1,6 @@
 # 分层项目图谱（layered-data）
 
-把“项目结构 + 关系 + 状态”存进项目根目录的 `AGENTS.sqlite`：数据库是唯一数据源，不生成 Markdown；需要备份时导出 JSON。读写都走工具：读按行区间取文件片段，写按行区间替换/插入并校验内容哈希。
+把“项目结构 + 关系 + 状态”存进项目根目录的 `AGENTS.sqlite`（或 `.layered/config.json` 的 `db` 指定的相对路径）：数据库是唯一数据源，不生成 Markdown；需要备份时导出 JSON。读写都走工具：读按行区间取文件片段，写按行区间替换/插入并校验内容哈希。
 
 ## 数据模型
 
@@ -124,3 +124,19 @@
 - **冻结语义**：v1 的 DDL、索引、内置 kind/slot（名称、`to_kinds`、`max_children`、顺序）与旧硬编码版逐字节等价；改它等于改数据格式，必须升 `SCHEMA_VERSION` 并提供迁移脚本，而非改 `schema/v1.json`。
 - 用户扩展不加配置文件：`layered_create target=kind/slot` 把新类型与槽位写入数据库（`builtin=0`）；配置文件只描述**内置**骨架。
 - 新增 v2 时：复制 `schema/v1.json` 为 `v2.json` 修改，同时写 `lib/migrate.js`（`ALTER TABLE`/回填），`ensureSchema` 检测 `meta.schema_version` 并升级；旧库不重新 seed。
+
+## adopt 过滤与数据库命名（v0.8.0）
+
+- 数据库名不再写死：`.layered/config.json` 的 `db` 字段存相对路径（默认 `AGENTS.sqlite`）；`layered_project action:create` 的 `db_file` 可指定，例如 `db/index.sqlite`。允许子目录，禁止绝对路径与 `..`；一个项目根只允许一个库。
+- 发现：`discover` / `openProject` 先读配置再取库；没有配置的旧项目回退 `AGENTS.sqlite`。不做“换名迁移”——换库请 `export` 后重新 `create` + `adopt`。
+- adopt 会动态忽略数据库文件本身（含 `-wal` / `-shm`），自定义库名也不会被当作文本索引。
+- adopt / reindex 新增 `include` / `exclude`（相对项目根）：无通配符按前缀匹配（`src` 命中整个子树）；`*` 单段、`**` 任意段、`?` 单字符；`exclude` 永远优先。include 只命中深层文件时，祖先目录建为容器并标 `attrs.partial=true`。
+- 过滤不持久化、不改 schema，只影响本次扫描；统计新增 `filtered`（被过滤条数），`skipped_sample` 记录前 20 条原因。
+
+### 幂等性与边界（v0.8.1）
+
+- 单文件 adopt 可重复执行：节点按 key upsert，第二次 `files:0, chunks:0`，节点/边/块总数不变；块级 diff 只重建变化的块。
+- `partial` 标记在目录被完整覆盖后清除（全量 adopt 或 include 覆盖整棵子树时）。
+- 嵌套项目（含自己的 `AGENTS.sqlite` 或自定义库）默认跳过；显式 include 指向其目录也跳过。
+- `layered_query kind:invariants` 新增 `W_CASE_DUPLICATE`：同一父节点下仅大小写不同的兄弟名（Windows 下会映射到同一文件）。
+- 回归：`test/repeatcheck.mjs` 5 项 + `test/selftest.mjs` 13 项全 PASS。

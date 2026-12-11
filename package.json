@@ -1,6 +1,6 @@
 {
   "name": "dsh-layered-data",
-  "version": "0.7.0",
+  "version": "0.8.1",
   "type": "module",
   "description": "Layered data format for DSH: SQLite-backed project index with AST chunking, query, edit, and uninstallable DSH plugin bundle.",
   "exports": {
